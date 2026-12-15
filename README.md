@@ -2,7 +2,7 @@
 
 An automated, no-code lead intake, company enrichment, and outreach tracking workflow built on **Make.com**. When a prospective client submits an inquiry form, an AI agent researches their company via live Google Search, summarizes their business profile, logs the enriched lead into Google Sheets, sends an acknowledgement email, and updates the outreach status in real time.
 
-[AI Lead Management Agent Workflow](workflow-diagram.png)
+![AI Lead Management Agent Workflow](workflow-diagram.png)
 
 ## Tech Stack & Integrations
 
