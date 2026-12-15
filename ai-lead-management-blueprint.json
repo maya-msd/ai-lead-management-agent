@@ -1,0 +1,2357 @@
+{
+    "name": "AI Lead Management Agent",
+    "flow": [
+        {
+            "id": 1,
+            "module": "tally:watchNewResponse",
+            "version": 1,
+            "parameters": {
+                "__IMTHOOK__": 4277507
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "setupValidation": {
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    },
+                    "version": 1,
+                    "configuration": "49373df22d729e93"
+                },
+                "restore": {
+                    "parameters": {
+                        "__IMTHOOK__": {
+                            "data": {
+                                "editable": "false"
+                            },
+                            "label": "Tally Contact Form webhook"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTHOOK__",
+                        "type": "hook:tally",
+                        "label": "Webhook",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "eventId",
+                        "type": "text",
+                        "label": "Event ID"
+                    },
+                    {
+                        "name": "responseId",
+                        "type": "text",
+                        "label": "Response ID"
+                    },
+                    {
+                        "name": "submissionId",
+                        "type": "text",
+                        "label": "Submission ID"
+                    },
+                    {
+                        "name": "respondentId",
+                        "type": "text",
+                        "label": "Respondent ID"
+                    },
+                    {
+                        "name": "formId",
+                        "type": "text",
+                        "label": "Form ID"
+                    },
+                    {
+                        "name": "formName",
+                        "type": "text",
+                        "label": "Form Name"
+                    },
+                    {
+                        "name": "createdAt",
+                        "type": "date",
+                        "label": "Created at"
+                    },
+                    {
+                        "name": "submissionPdfUrl",
+                        "type": "url",
+                        "label": "Submission PDF URL"
+                    },
+                    {
+                        "name": "submissionPreviewUrl",
+                        "type": "url",
+                        "label": "Submission Preview URL"
+                    },
+                    {
+                        "name": "fields",
+                        "spec": [
+                            {
+                                "name": "Name",
+                                "type": "text"
+                            },
+                            {
+                                "name": "Company Name",
+                                "type": "text"
+                            },
+                            {
+                                "name": "Email ID",
+                                "type": "email"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Fields"
+                    },
+                    {
+                        "name": "fieldsById",
+                        "spec": [
+                            {
+                                "name": "question_qo6lj5",
+                                "type": "text",
+                                "label": "Name"
+                            },
+                            {
+                                "name": "question_QvLQ81",
+                                "type": "text",
+                                "label": "Company Name"
+                            },
+                            {
+                                "name": "question_9pVK2X",
+                                "type": "email",
+                                "label": "Email ID"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Fields by ID"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "ai-local-agent:RunLocalAIAgent",
+            "version": 0,
+            "parameters": {
+                "makeConnectionId": 13840876
+            },
+            "mapper": {
+                "files": [],
+                "message": "{{1.fields.`Company Name`}}",
+                "threadId": "",
+                "outputType": "text",
+                "tokenLimit": 50,
+                "modelConfig": {
+                    "timeout": "",
+                    "recursionLimit": 100,
+                    "aiCompactionEnabled": true,
+                    "iterationsFromHistoryCount": 50
+                },
+                "defaultModel": "medium",
+                "systemPrompt": "Research the company name from the form submission. Use the company-search tool to gather current information, then write a concise 2–4 sentence company summary covering what the company does and the market it serves. Return only the summary text, with no headings or extra commentary.",
+                "promptCaching": "none",
+                "fallbackEnabled": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "outputType": {
+                            "mode": "chose",
+                            "label": "Text"
+                        },
+                        "defaultModel": {
+                            "mode": "chose",
+                            "label": "Medium",
+                            "nested": [
+                                {
+                                    "help": "Percentage of the model's maximum output length. Low values risk cutting responses short, while high values avoid that but can cost more. Medium supports up to 128,000 tokens.",
+                                    "name": "tokenLimit",
+                                    "type": "number",
+                                    "label": "Maximum output length (%)",
+                                    "default": 50,
+                                    "advanced": true,
+                                    "required": false,
+                                    "validate": {
+                                        "max": 100,
+                                        "min": 20
+                                    }
+                                },
+                                {
+                                    "help": "OpenAI caches the reusable part of the prompt automatically — nothing to configure. [How prompt caching works](https://developers.openai.com/api/docs/guides/prompt-caching).",
+                                    "name": "promptCaching",
+                                    "type": "select",
+                                    "label": "Prompt caching",
+                                    "default": "none",
+                                    "options": [
+                                        {
+                                            "label": "Automatic (always on)",
+                                            "value": "none"
+                                        }
+                                    ],
+                                    "advanced": true,
+                                    "required": false
+                                },
+                                {
+                                    "help": "If your primary connection fails, a fallback connection using Make’s AI Provider will run the agent instead. This protects against outages, timeouts, rate limits, and expired keys.",
+                                    "name": "fallbackEnabled",
+                                    "type": "boolean",
+                                    "label": "Enable fallback connection",
+                                    "nested": [
+                                        {
+                                            "name": "fallbackConnectionId",
+                                            "type": "account:ai-provider",
+                                            "label": "Fallback connection",
+                                            "options": {
+                                                "nested": {
+                                                    "store": "rpc://RpcGetFallbackModels?teamId={{teamId}}&primaryConnectionId={{makeConnectionId}}&primaryModel={{defaultModel}}&fallbackModel={{fallbackModel}}&primaryProvider=make-ai-provider",
+                                                    "domain": "expect"
+                                                }
+                                            },
+                                            "required": true
+                                        }
+                                    ],
+                                    "default": false,
+                                    "advanced": false,
+                                    "required": true
+                                }
+                            ]
+                        },
+                        "promptCaching": {
+                            "mode": "chose",
+                            "label": "Automatic (always on)"
+                        }
+                    },
+                    "parameters": {
+                        "makeConnectionId": {
+                            "label": "Make's AI Provider (default)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "makeConnectionId",
+                        "type": "account:ai-provider,openai-gpt-3,anthropic-claude,gemini-ai-q9zyjp,ai-agent-foundry-openai,ai-agent-foundry-non-openai,mistral-ai,cohere,groq,ai-agent-xai,amazon-bedrock,ai-agent-openai-compatible",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "defaultModel",
+                        "type": "select",
+                        "label": "Model",
+                        "default": "medium",
+                        "dynamic": true,
+                        "grouped": true,
+                        "isolated": true,
+                        "mappable": true,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "small",
+                                "medium",
+                                "large",
+                                "gpt-6.2-astra",
+                                "gpt-6.2-sol",
+                                "gpt-6.1-sol",
+                                "gpt-6.1-terra",
+                                "gpt-6-astra",
+                                "gpt-6-sol",
+                                "gpt-6-luna",
+                                "gpt-5.6-sol",
+                                "gpt-5.6-terra",
+                                "gpt-5.6-luna",
+                                "gpt-5.5",
+                                "gpt-5.4",
+                                "gpt-5.4-mini",
+                                "gpt-5.2",
+                                "gpt-5",
+                                "gpt-5-mini",
+                                "gpt-5-nano",
+                                "global.anthropic.claude-fable-5-2",
+                                "global.anthropic.claude-fable-5-1",
+                                "global.anthropic.claude-fable-5",
+                                "global.anthropic.claude-sonnet-5-5",
+                                "global.anthropic.claude-sonnet-5",
+                                "global.anthropic.claude-opus-5-5",
+                                "global.anthropic.claude-opus-5",
+                                "global.anthropic.claude-opus-4-8",
+                                "global.anthropic.claude-opus-4-7",
+                                "global.anthropic.claude-sonnet-4-6",
+                                "global.anthropic.claude-opus-4-6-v1",
+                                "global.anthropic.claude-sonnet-4-5-20250929-v1:0",
+                                "global.anthropic.claude-haiku-5-5",
+                                "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+                                "global.anthropic.claude-opus-4-5-20251101-v1:0"
+                            ]
+                        },
+                        "isContext": true
+                    },
+                    {
+                        "name": "tokenLimit",
+                        "type": "number",
+                        "label": "Maximum output length (%)",
+                        "default": 50,
+                        "advanced": true,
+                        "required": false,
+                        "validate": {
+                            "max": 100,
+                            "min": 20
+                        }
+                    },
+                    {
+                        "name": "promptCaching",
+                        "type": "select",
+                        "label": "Prompt caching",
+                        "default": "none",
+                        "advanced": true,
+                        "required": false,
+                        "validate": {
+                            "enum": [
+                                "none"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "fallbackEnabled",
+                        "type": "boolean",
+                        "label": "Enable fallback connection",
+                        "default": false,
+                        "advanced": false,
+                        "required": true
+                    },
+                    {
+                        "name": "systemPrompt",
+                        "type": "text",
+                        "label": "Instructions",
+                        "advanced": false,
+                        "editable": true,
+                        "required": false,
+                        "placeholder": "You are an agent specialized in..."
+                    },
+                    {
+                        "name": "message",
+                        "type": "text",
+                        "label": "Input",
+                        "editable": true,
+                        "required": true,
+                        "placeholder": "Tasks or information for the agent to process..."
+                    },
+                    {
+                        "name": "files",
+                        "spec": [
+                            {
+                                "name": "fileName",
+                                "type": "filename",
+                                "label": "File name",
+                                "semantic": "file:name"
+                            },
+                            {
+                                "name": "data",
+                                "type": "buffer",
+                                "label": "Data",
+                                "semantic": "file:data"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Input files",
+                        "labels": {
+                            "add": "Add file",
+                            "item": "File"
+                        },
+                        "mappable": true
+                    },
+                    {
+                        "name": "threadId",
+                        "type": "text",
+                        "label": "Conversation ID",
+                        "advanced": false,
+                        "required": false,
+                        "validate": {
+                            "max": 256
+                        }
+                    },
+                    {
+                        "name": "modelConfig",
+                        "spec": [
+                            {
+                                "name": "recursionLimit",
+                                "type": "number",
+                                "label": "Maximum LLM steps per agent call",
+                                "default": 100,
+                                "advanced": true,
+                                "required": false,
+                                "validate": {
+                                    "min": 1
+                                }
+                            },
+                            {
+                                "name": "iterationsFromHistoryCount",
+                                "type": "number",
+                                "label": "Maximum conversation history",
+                                "default": 50,
+                                "advanced": true,
+                                "required": false
+                            },
+                            {
+                                "name": "timeout",
+                                "type": "number",
+                                "label": "Step timeout",
+                                "advanced": true,
+                                "required": false,
+                                "validate": {
+                                    "max": 600,
+                                    "min": 120
+                                }
+                            },
+                            {
+                                "name": "aiCompactionEnabled",
+                                "type": "boolean",
+                                "label": "Enable compaction",
+                                "default": true,
+                                "advanced": true,
+                                "required": true
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Model configuration",
+                        "advanced": true
+                    },
+                    {
+                        "name": "outputType",
+                        "type": "select",
+                        "label": "Response format",
+                        "default": "text",
+                        "advanced": true,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "text",
+                                "make-schema",
+                                "udt-schema"
+                            ]
+                        }
+                    }
+                ]
+            },
+            "tools": [
+                {
+                    "name": "Search the company",
+                    "description": "Search Google for the submitted company name so the agent can write a concise company overview. Use this tool only for company research related to the current form submission.",
+                    "flow": [
+                        {
+                            "id": 3,
+                            "module": "serpapi:searchGoogle",
+                            "version": 1,
+                            "parameters": {
+                                "__IMTCONN__": 13877102
+                            },
+                            "mapper": {
+                                "q": "{{1.fields.`Company Name`}}",
+                                "filter": true,
+                                "google_domain": "google.com",
+                                "pagination_limit": 1
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 600,
+                                    "y": 250
+                                },
+                                "restore": {
+                                    "expect": {
+                                        "google_domain": {
+                                            "mode": "chose",
+                                            "label": "google.com"
+                                        }
+                                    },
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "Maya's SerpApi connection"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:serpapi",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "q",
+                                        "type": "text",
+                                        "label": "`q` Search Query",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "location",
+                                        "type": "text",
+                                        "label": "`location` Location"
+                                    },
+                                    {
+                                        "name": "uule",
+                                        "type": "text",
+                                        "label": "`uule` Encoded Location"
+                                    },
+                                    {
+                                        "name": "start",
+                                        "type": "number",
+                                        "label": "`start` Result Offset"
+                                    },
+                                    {
+                                        "name": "num",
+                                        "type": "number",
+                                        "label": "`num` Number of Results"
+                                    },
+                                    {
+                                        "name": "pagination_limit",
+                                        "type": "number",
+                                        "label": "Pagination Limit",
+                                        "default": 1,
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "google_domain",
+                                        "type": "select",
+                                        "label": "`google_domain` Domain",
+                                        "default": "google.com",
+                                        "validate": {
+                                            "enum": [
+                                                "google.com",
+                                                "google.ad",
+                                                "google.ae",
+                                                "google.com.af",
+                                                "google.com.ag",
+                                                "google.com.ai",
+                                                "google.al",
+                                                "google.am",
+                                                "google.co.ao",
+                                                "google.com.ar",
+                                                "google.as",
+                                                "google.at",
+                                                "google.com.au",
+                                                "google.az",
+                                                "google.ba",
+                                                "google.com.bd",
+                                                "google.be",
+                                                "google.bf",
+                                                "google.bg",
+                                                "google.com.bh",
+                                                "google.bi",
+                                                "google.bj",
+                                                "google.com.bn",
+                                                "google.com.bo",
+                                                "google.com.br",
+                                                "google.bs",
+                                                "google.bt",
+                                                "google.co.bw",
+                                                "google.by",
+                                                "google.com.bz",
+                                                "google.ca",
+                                                "google.com.kh",
+                                                "google.cd",
+                                                "google.cf",
+                                                "google.cg",
+                                                "google.ch",
+                                                "google.ci",
+                                                "google.co.ck",
+                                                "google.cl",
+                                                "google.cm",
+                                                "google.com.co",
+                                                "google.co.cr",
+                                                "google.com.cu",
+                                                "google.cv",
+                                                "google.com.cy",
+                                                "google.cz",
+                                                "google.de",
+                                                "google.dj",
+                                                "google.dk",
+                                                "google.dm",
+                                                "google.com.do",
+                                                "google.dz",
+                                                "google.com.ec",
+                                                "google.ee",
+                                                "google.com.eg",
+                                                "google.es",
+                                                "google.com.et",
+                                                "google.fi",
+                                                "google.fm",
+                                                "google.com.fj",
+                                                "google.fr",
+                                                "google.ga",
+                                                "google.ge",
+                                                "google.com.gh",
+                                                "google.com.gi",
+                                                "google.gl",
+                                                "google.gm",
+                                                "google.gp",
+                                                "google.gr",
+                                                "google.com.gt",
+                                                "google.gy",
+                                                "google.com.hk",
+                                                "google.hn",
+                                                "google.hr",
+                                                "google.ht",
+                                                "google.hu",
+                                                "google.co.id",
+                                                "google.iq",
+                                                "google.ie",
+                                                "google.co.il",
+                                                "google.co.in",
+                                                "google.is",
+                                                "google.it",
+                                                "google.com.jm",
+                                                "google.jo",
+                                                "google.co.jp",
+                                                "google.co.ke",
+                                                "google.ki",
+                                                "google.kg",
+                                                "google.co.kr",
+                                                "google.com.kw",
+                                                "google.kz",
+                                                "google.la",
+                                                "google.com.lb",
+                                                "google.li",
+                                                "google.lk",
+                                                "google.co.ls",
+                                                "google.lt",
+                                                "google.lu",
+                                                "google.lv",
+                                                "google.com.ly",
+                                                "google.co.ma",
+                                                "google.md",
+                                                "google.mg",
+                                                "google.mk",
+                                                "google.ml",
+                                                "google.com.mm",
+                                                "google.mn",
+                                                "google.ms",
+                                                "google.com.mt",
+                                                "google.mu",
+                                                "google.mv",
+                                                "google.mw",
+                                                "google.com.mx",
+                                                "google.com.my",
+                                                "google.co.mz",
+                                                "google.com.na",
+                                                "google.ne",
+                                                "google.com.ng",
+                                                "google.com.ni",
+                                                "google.nl",
+                                                "google.no",
+                                                "google.com.np",
+                                                "google.nr",
+                                                "google.nu",
+                                                "google.co.nz",
+                                                "google.com.om",
+                                                "google.com.pk",
+                                                "google.com.pa",
+                                                "google.com.pe",
+                                                "google.com.ph",
+                                                "google.pl",
+                                                "google.com.pg",
+                                                "google.com.pr",
+                                                "google.ps",
+                                                "google.pt",
+                                                "google.com.py",
+                                                "google.com.qa",
+                                                "google.ro",
+                                                "google.rs",
+                                                "google.ru",
+                                                "google.rw",
+                                                "google.com.sa",
+                                                "google.com.sb",
+                                                "google.sc",
+                                                "google.se",
+                                                "google.com.sg",
+                                                "google.sh",
+                                                "google.si",
+                                                "google.sk",
+                                                "google.com.sl",
+                                                "google.sn",
+                                                "google.sm",
+                                                "google.so",
+                                                "google.sr",
+                                                "google.com.sv",
+                                                "google.td",
+                                                "google.tg",
+                                                "google.co.th",
+                                                "google.com.tj",
+                                                "google.tk",
+                                                "google.tl",
+                                                "google.tm",
+                                                "google.to",
+                                                "google.tn",
+                                                "google.com.tr",
+                                                "google.tt",
+                                                "google.com.tw",
+                                                "google.co.tz",
+                                                "google.com.ua",
+                                                "google.co.ug",
+                                                "google.co.uk",
+                                                "google.com.uy",
+                                                "google.co.uz",
+                                                "google.com.vc",
+                                                "google.co.ve",
+                                                "google.vg",
+                                                "google.co.vi",
+                                                "google.com.vn",
+                                                "google.vu",
+                                                "google.ws",
+                                                "google.co.za",
+                                                "google.co.zm",
+                                                "google.co.zw"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "ludocid",
+                                        "type": "text",
+                                        "label": "`ludocid` Google Place ID",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "lsig",
+                                        "type": "text",
+                                        "label": "`lsig` Additional Google Place ID",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "kgmid",
+                                        "type": "text",
+                                        "label": "`kgmid` Google Knowledge Graph ID",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "si",
+                                        "type": "text",
+                                        "label": "`si` Google Cached Search Parameters ID",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "ibp",
+                                        "type": "text",
+                                        "label": "`ibp` Google Element Rendering",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "gl",
+                                        "type": "select",
+                                        "label": "`gl` Country",
+                                        "advanced": true,
+                                        "validate": {
+                                            "enum": [
+                                                "af",
+                                                "al",
+                                                "dz",
+                                                "as",
+                                                "ad",
+                                                "ao",
+                                                "ai",
+                                                "aq",
+                                                "ag",
+                                                "ar",
+                                                "am",
+                                                "aw",
+                                                "au",
+                                                "at",
+                                                "az",
+                                                "bs",
+                                                "bh",
+                                                "bd",
+                                                "bb",
+                                                "by",
+                                                "be",
+                                                "bz",
+                                                "bj",
+                                                "bm",
+                                                "bt",
+                                                "bo",
+                                                "ba",
+                                                "bw",
+                                                "bv",
+                                                "br",
+                                                "io",
+                                                "bn",
+                                                "bg",
+                                                "bf",
+                                                "bi",
+                                                "kh",
+                                                "cm",
+                                                "ca",
+                                                "cv",
+                                                "ky",
+                                                "cf",
+                                                "td",
+                                                "cl",
+                                                "cn",
+                                                "cx",
+                                                "cc",
+                                                "co",
+                                                "km",
+                                                "cg",
+                                                "cd",
+                                                "ck",
+                                                "cr",
+                                                "ci",
+                                                "hr",
+                                                "cu",
+                                                "cy",
+                                                "cz",
+                                                "dk",
+                                                "dj",
+                                                "dm",
+                                                "do",
+                                                "ec",
+                                                "eg",
+                                                "sv",
+                                                "gq",
+                                                "er",
+                                                "ee",
+                                                "et",
+                                                "fk",
+                                                "fo",
+                                                "fj",
+                                                "fi",
+                                                "fr",
+                                                "gf",
+                                                "pf",
+                                                "tf",
+                                                "ga",
+                                                "gm",
+                                                "ge",
+                                                "de",
+                                                "gh",
+                                                "gi",
+                                                "gr",
+                                                "gl",
+                                                "gd",
+                                                "gp",
+                                                "gu",
+                                                "gt",
+                                                "gn",
+                                                "gw",
+                                                "gy",
+                                                "ht",
+                                                "hm",
+                                                "va",
+                                                "hn",
+                                                "hk",
+                                                "hu",
+                                                "is",
+                                                "in",
+                                                "id",
+                                                "ir",
+                                                "iq",
+                                                "ie",
+                                                "il",
+                                                "it",
+                                                "jm",
+                                                "jp",
+                                                "jo",
+                                                "kz",
+                                                "ke",
+                                                "ki",
+                                                "kp",
+                                                "kr",
+                                                "kw",
+                                                "kg",
+                                                "la",
+                                                "lv",
+                                                "lb",
+                                                "ls",
+                                                "lr",
+                                                "ly",
+                                                "li",
+                                                "lt",
+                                                "lu",
+                                                "mo",
+                                                "mk",
+                                                "mg",
+                                                "mw",
+                                                "my",
+                                                "mv",
+                                                "ml",
+                                                "mt",
+                                                "mh",
+                                                "mq",
+                                                "mr",
+                                                "mu",
+                                                "yt",
+                                                "mx",
+                                                "fm",
+                                                "md",
+                                                "mc",
+                                                "mn",
+                                                "ms",
+                                                "ma",
+                                                "mz",
+                                                "mm",
+                                                "na",
+                                                "nr",
+                                                "np",
+                                                "nl",
+                                                "an",
+                                                "nc",
+                                                "nz",
+                                                "ni",
+                                                "ne",
+                                                "ng",
+                                                "nu",
+                                                "nf",
+                                                "mp",
+                                                "no",
+                                                "om",
+                                                "pk",
+                                                "pw",
+                                                "ps",
+                                                "pa",
+                                                "pg",
+                                                "py",
+                                                "pe",
+                                                "ph",
+                                                "pn",
+                                                "pl",
+                                                "pt",
+                                                "pr",
+                                                "qa",
+                                                "re",
+                                                "ro",
+                                                "ru",
+                                                "rw",
+                                                "sh",
+                                                "kn",
+                                                "lc",
+                                                "pm",
+                                                "vc",
+                                                "ws",
+                                                "sm",
+                                                "st",
+                                                "sa",
+                                                "sn",
+                                                "rs",
+                                                "sc",
+                                                "sl",
+                                                "sg",
+                                                "sk",
+                                                "si",
+                                                "sb",
+                                                "so",
+                                                "za",
+                                                "gs",
+                                                "es",
+                                                "lk",
+                                                "sd",
+                                                "sr",
+                                                "sj",
+                                                "sz",
+                                                "se",
+                                                "ch",
+                                                "sy",
+                                                "tw",
+                                                "tj",
+                                                "tz",
+                                                "th",
+                                                "tl",
+                                                "tg",
+                                                "tk",
+                                                "to",
+                                                "tt",
+                                                "tn",
+                                                "tr",
+                                                "tm",
+                                                "tc",
+                                                "tv",
+                                                "ug",
+                                                "ua",
+                                                "ae",
+                                                "uk",
+                                                "gb",
+                                                "us",
+                                                "um",
+                                                "uy",
+                                                "uz",
+                                                "vu",
+                                                "ve",
+                                                "vn",
+                                                "vg",
+                                                "vi",
+                                                "wf",
+                                                "eh",
+                                                "ye",
+                                                "zm",
+                                                "zw"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "hl",
+                                        "type": "select",
+                                        "label": "`hl` Language",
+                                        "advanced": true,
+                                        "validate": {
+                                            "enum": [
+                                                "af",
+                                                "ak",
+                                                "sq",
+                                                "ws",
+                                                "am",
+                                                "ar",
+                                                "hy",
+                                                "az",
+                                                "eu",
+                                                "be",
+                                                "bem",
+                                                "bn",
+                                                "bh",
+                                                "xx-bork",
+                                                "bs",
+                                                "br",
+                                                "bg",
+                                                "bt",
+                                                "km",
+                                                "ca",
+                                                "chr",
+                                                "ny",
+                                                "zh-cn",
+                                                "zh-tw",
+                                                "co",
+                                                "hr",
+                                                "cs",
+                                                "da",
+                                                "nl",
+                                                "xx-elmer",
+                                                "en",
+                                                "eo",
+                                                "et",
+                                                "ee",
+                                                "fo",
+                                                "tl",
+                                                "fi",
+                                                "fr",
+                                                "fy",
+                                                "gaa",
+                                                "gl",
+                                                "ka",
+                                                "de",
+                                                "el",
+                                                "kl",
+                                                "gn",
+                                                "gu",
+                                                "xx-hacker",
+                                                "ht",
+                                                "ha",
+                                                "haw",
+                                                "iw",
+                                                "hi",
+                                                "hu",
+                                                "is",
+                                                "ig",
+                                                "id",
+                                                "ia",
+                                                "ga",
+                                                "it",
+                                                "ja",
+                                                "jw",
+                                                "kn",
+                                                "kk",
+                                                "rw",
+                                                "rn",
+                                                "xx-klingon",
+                                                "kg",
+                                                "ko",
+                                                "kri",
+                                                "ku",
+                                                "ckb",
+                                                "ky",
+                                                "lo",
+                                                "la",
+                                                "lv",
+                                                "ln",
+                                                "lt",
+                                                "loz",
+                                                "lg",
+                                                "ach",
+                                                "mk",
+                                                "mg",
+                                                "ms",
+                                                "ml",
+                                                "mt",
+                                                "mv",
+                                                "mi",
+                                                "mr",
+                                                "mfe",
+                                                "mo",
+                                                "mn",
+                                                "sr-me",
+                                                "my",
+                                                "ne",
+                                                "pcm",
+                                                "nso",
+                                                "no",
+                                                "nn",
+                                                "oc",
+                                                "or",
+                                                "om",
+                                                "ps",
+                                                "fa",
+                                                "xx-pirate",
+                                                "pl",
+                                                "pt",
+                                                "pt-br",
+                                                "pt-pt",
+                                                "pa",
+                                                "qu",
+                                                "ro",
+                                                "rm",
+                                                "nyn",
+                                                "ru",
+                                                "gd",
+                                                "sr",
+                                                "sh",
+                                                "st",
+                                                "tn",
+                                                "crs",
+                                                "sn",
+                                                "sd",
+                                                "si",
+                                                "sk",
+                                                "sl",
+                                                "so",
+                                                "es",
+                                                "es-419",
+                                                "su",
+                                                "sw",
+                                                "sv",
+                                                "tg",
+                                                "ta",
+                                                "tt",
+                                                "te",
+                                                "th",
+                                                "ti",
+                                                "to",
+                                                "lua",
+                                                "tum",
+                                                "tr",
+                                                "tk",
+                                                "tw",
+                                                "ug",
+                                                "uk",
+                                                "ur",
+                                                "uz",
+                                                "vu",
+                                                "vi",
+                                                "cy",
+                                                "wo",
+                                                "xh",
+                                                "yi",
+                                                "yo",
+                                                "zu"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "cr",
+                                        "type": "text",
+                                        "label": "`cr` Set Multiple Countries",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "lr",
+                                        "type": "text",
+                                        "label": "`lr` Set Multiple Languages",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "tbs",
+                                        "type": "text",
+                                        "label": "`tbs` Advanced Search Parameters",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "safe",
+                                        "type": "select",
+                                        "label": "`safe` Adult Content Filtering",
+                                        "advanced": true,
+                                        "validate": {
+                                            "enum": [
+                                                "active",
+                                                "off"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "nfpr",
+                                        "type": "boolean",
+                                        "label": "`nfpr` Exclude Auto-corrected Results",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "filter",
+                                        "type": "boolean",
+                                        "label": "`filter` Results Filtering",
+                                        "default": true,
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "tbm",
+                                        "type": "select",
+                                        "label": "`tbm` Search Type",
+                                        "advanced": true,
+                                        "validate": {
+                                            "enum": [
+                                                "isch",
+                                                "lcl",
+                                                "nws",
+                                                "shop",
+                                                "vid",
+                                                "pts"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "device",
+                                        "type": "text",
+                                        "label": "`device` Device",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "no_cache",
+                                        "type": "boolean",
+                                        "label": "`no_cache` Disable Caching",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "async",
+                                        "type": "text",
+                                        "label": "`async` Async",
+                                        "advanced": true
+                                    },
+                                    {
+                                        "name": "output",
+                                        "type": "text",
+                                        "label": "`output` Output",
+                                        "advanced": true
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "module": "google-sheets:addRow",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 13841955
+            },
+            "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                    "Name": "{{1.fields.Name}}",
+                    "Email": "{{1.fields.`Email ID`}}",
+                    "Status": "Pending",
+                    "Comment": "{{2.response}}",
+                    "Company Name": "{{1.fields.`Company Name`}}"
+                },
+                "sheetId": "Sheet1",
+                "spreadsheetId": "/18bO0xkvoQU15M8KhVb_pDdcGRN8OC9tEHGTEA8H1G3U",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": true,
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "from": {
+                            "mode": "chose",
+                            "label": "My Drive",
+                            "nested": [
+                                {
+                                    "name": "spreadsheetId",
+                                    "type": "file",
+                                    "label": "Spreadsheet Name",
+                                    "options": {
+                                        "ids": true,
+                                        "store": "rpc://google-sheets@2/listSpreadsheets",
+                                        "nested": [
+                                            {
+                                                "name": "sheetId",
+                                                "type": "select",
+                                                "label": "Sheet Name",
+                                                "options": {
+                                                    "store": "rpc://google-sheets@2/rpcSheet",
+                                                    "nested": [
+                                                        {
+                                                            "name": "includesHeaders",
+                                                            "type": "select",
+                                                            "label": "Table contains headers",
+                                                            "default": true,
+                                                            "options": [
+                                                                {
+                                                                    "label": "Yes",
+                                                                    "value": true,
+                                                                    "nested": [
+                                                                        {
+                                                                            "help": "When enabled, column header names are used as stable IDs. This protects mappings when columns are added, removed, or reordered in the table. Leave it disabled if you need the module to continue working when columns are renamed (in which case, column position will be used as the ID).",
+                                                                            "name": "useColumnHeaders",
+                                                                            "type": "select",
+                                                                            "label": "Use column headers as IDs of the columns",
+                                                                            "nested": [
+                                                                                "rpc://google-sheets@2/rpcSheetInput"
+                                                                            ],
+                                                                            "default": false,
+                                                                            "options": [
+                                                                                {
+                                                                                    "label": "Yes",
+                                                                                    "value": true
+                                                                                },
+                                                                                {
+                                                                                    "label": "No",
+                                                                                    "value": false
+                                                                                }
+                                                                            ],
+                                                                            "mappable": false,
+                                                                            "required": true
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "label": "No",
+                                                                    "value": false,
+                                                                    "nested": [
+                                                                        {
+                                                                            "help": "Please select the column range you want to work with.",
+                                                                            "name": "tableFirstRow",
+                                                                            "type": "select",
+                                                                            "label": "Column range",
+                                                                            "options": [
+                                                                                {
+                                                                                    "label": "A-Z",
+                                                                                    "value": "A1:Z1",
+                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                },
+                                                                                {
+                                                                                    "label": "A-BZ",
+                                                                                    "value": "A1:BZ1",
+                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                },
+                                                                                {
+                                                                                    "label": "A-CZ",
+                                                                                    "value": "A1:CZ1",
+                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                },
+                                                                                {
+                                                                                    "label": "A-DZ",
+                                                                                    "value": "A1:DZ1",
+                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                },
+                                                                                {
+                                                                                    "label": "A-MZ",
+                                                                                    "value": "A1:MZ1",
+                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                },
+                                                                                {
+                                                                                    "label": "A-ZZ",
+                                                                                    "value": "A1:ZZ1",
+                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                }
+                                                                            ],
+                                                                            "mappable": false,
+                                                                            "required": true
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ],
+                                                            "mappable": false,
+                                                            "required": true
+                                                        }
+                                                    ]
+                                                },
+                                                "mappable": false,
+                                                "required": true
+                                            }
+                                        ]
+                                    },
+                                    "mappable": false,
+                                    "required": true
+                                }
+                            ]
+                        },
+                        "mode": {
+                            "mode": "chose",
+                            "label": "Search by path",
+                            "nested": [
+                                {
+                                    "name": "from",
+                                    "type": "select",
+                                    "label": "Drive",
+                                    "options": [
+                                        {
+                                            "label": "My Drive",
+                                            "value": "drive",
+                                            "nested": [
+                                                {
+                                                    "name": "spreadsheetId",
+                                                    "type": "file",
+                                                    "label": "Spreadsheet Name",
+                                                    "options": {
+                                                        "ids": true,
+                                                        "store": "rpc://google-sheets@2/listSpreadsheets",
+                                                        "nested": [
+                                                            {
+                                                                "name": "sheetId",
+                                                                "type": "select",
+                                                                "label": "Sheet Name",
+                                                                "options": {
+                                                                    "store": "rpc://google-sheets@2/rpcSheet",
+                                                                    "nested": [
+                                                                        {
+                                                                            "name": "includesHeaders",
+                                                                            "type": "select",
+                                                                            "label": "Table contains headers",
+                                                                            "default": true,
+                                                                            "options": [
+                                                                                {
+                                                                                    "label": "Yes",
+                                                                                    "value": true,
+                                                                                    "nested": [
+                                                                                        {
+                                                                                            "help": "When enabled, column header names are used as stable IDs. This protects mappings when columns are added, removed, or reordered in the table. Leave it disabled if you need the module to continue working when columns are renamed (in which case, column position will be used as the ID).",
+                                                                                            "name": "useColumnHeaders",
+                                                                                            "type": "select",
+                                                                                            "label": "Use column headers as IDs of the columns",
+                                                                                            "nested": [
+                                                                                                "rpc://google-sheets@2/rpcSheetInput"
+                                                                                            ],
+                                                                                            "default": false,
+                                                                                            "options": [
+                                                                                                {
+                                                                                                    "label": "Yes",
+                                                                                                    "value": true
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "No",
+                                                                                                    "value": false
+                                                                                                }
+                                                                                            ],
+                                                                                            "mappable": false,
+                                                                                            "required": true
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "label": "No",
+                                                                                    "value": false,
+                                                                                    "nested": [
+                                                                                        {
+                                                                                            "help": "Please select the column range you want to work with.",
+                                                                                            "name": "tableFirstRow",
+                                                                                            "type": "select",
+                                                                                            "label": "Column range",
+                                                                                            "options": [
+                                                                                                {
+                                                                                                    "label": "A-Z",
+                                                                                                    "value": "A1:Z1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-BZ",
+                                                                                                    "value": "A1:BZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-CZ",
+                                                                                                    "value": "A1:CZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-DZ",
+                                                                                                    "value": "A1:DZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-MZ",
+                                                                                                    "value": "A1:MZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-ZZ",
+                                                                                                    "value": "A1:ZZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                }
+                                                                                            ],
+                                                                                            "mappable": false,
+                                                                                            "required": true
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ],
+                                                                            "mappable": false,
+                                                                            "required": true
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "mappable": false,
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    },
+                                                    "mappable": false,
+                                                    "required": true
+                                                }
+                                            ],
+                                            "default": true
+                                        },
+                                        {
+                                            "label": "Shared with me",
+                                            "value": "share",
+                                            "nested": [
+                                                {
+                                                    "name": "spreadsheetId",
+                                                    "type": "file",
+                                                    "label": "Spreadsheet Name",
+                                                    "options": {
+                                                        "ids": true,
+                                                        "store": "rpc://google-sheets@2/listSpreadsheets?share=true",
+                                                        "nested": [
+                                                            {
+                                                                "name": "sheetId",
+                                                                "type": "select",
+                                                                "label": "Sheet Name",
+                                                                "options": {
+                                                                    "store": "rpc://google-sheets@2/rpcSheet",
+                                                                    "nested": [
+                                                                        {
+                                                                            "name": "includesHeaders",
+                                                                            "type": "select",
+                                                                            "label": "Table contains headers",
+                                                                            "default": true,
+                                                                            "options": [
+                                                                                {
+                                                                                    "label": "Yes",
+                                                                                    "value": true,
+                                                                                    "nested": [
+                                                                                        {
+                                                                                            "help": "When enabled, column headers are used as IDs. This allows the module to continue working even if new columns are inserted into the table, without needing to remap values.",
+                                                                                            "name": "useColumnHeaders",
+                                                                                            "type": "select",
+                                                                                            "label": "Use column headers as IDs of the columns",
+                                                                                            "nested": [
+                                                                                                "rpc://google-sheets@2/rpcSheetInput"
+                                                                                            ],
+                                                                                            "default": false,
+                                                                                            "options": [
+                                                                                                {
+                                                                                                    "label": "Yes",
+                                                                                                    "value": true
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "No",
+                                                                                                    "value": false
+                                                                                                }
+                                                                                            ],
+                                                                                            "mappable": false,
+                                                                                            "required": true
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "label": "No",
+                                                                                    "value": false,
+                                                                                    "nested": [
+                                                                                        {
+                                                                                            "help": "Please select the column range you want to work with.",
+                                                                                            "name": "tableFirstRow",
+                                                                                            "type": "select",
+                                                                                            "label": "Column range",
+                                                                                            "options": [
+                                                                                                {
+                                                                                                    "label": "A-Z",
+                                                                                                    "value": "A1:Z1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-BZ",
+                                                                                                    "value": "A1:BZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-CZ",
+                                                                                                    "value": "A1:CZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-DZ",
+                                                                                                    "value": "A1:DZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-MZ",
+                                                                                                    "value": "A1:MZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                },
+                                                                                                {
+                                                                                                    "label": "A-ZZ",
+                                                                                                    "value": "A1:ZZ1",
+                                                                                                    "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                }
+                                                                                            ],
+                                                                                            "mappable": false,
+                                                                                            "required": true
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ],
+                                                                            "mappable": false,
+                                                                            "required": true
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "mappable": false,
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    },
+                                                    "mappable": false,
+                                                    "required": true
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "label": "Google Shared Drive",
+                                            "value": "team",
+                                            "nested": [
+                                                {
+                                                    "help": "Issue the request as a domain administrator\nIf set to`Yes`, then all shared drives of the domain in which the requester is an administrator are returned.",
+                                                    "name": "useDomainAdminAccess",
+                                                    "type": "select",
+                                                    "label": "Use Domain Admin Access",
+                                                    "options": {
+                                                        "store": [
+                                                            {
+                                                                "label": "Yes",
+                                                                "value": true
+                                                            },
+                                                            {
+                                                                "label": "No",
+                                                                "value": false,
+                                                                "default": true
+                                                            }
+                                                        ],
+                                                        "nested": [
+                                                            {
+                                                                "name": "sharedDrive",
+                                                                "type": "select",
+                                                                "label": "Shared Drive",
+                                                                "options": {
+                                                                    "store": "rpc://google-sheets@2/listSharedDrives",
+                                                                    "nested": [
+                                                                        {
+                                                                            "name": "spreadsheetId",
+                                                                            "type": "file",
+                                                                            "label": "Spreadsheet Name",
+                                                                            "options": {
+                                                                                "ids": true,
+                                                                                "store": "rpc://google-sheets@2/listTeamSpreadsheets",
+                                                                                "nested": [
+                                                                                    {
+                                                                                        "name": "sheetId",
+                                                                                        "type": "select",
+                                                                                        "label": "Sheet Name",
+                                                                                        "options": {
+                                                                                            "store": "rpc://google-sheets@2/rpcSheet",
+                                                                                            "nested": [
+                                                                                                {
+                                                                                                    "name": "includesHeaders",
+                                                                                                    "type": "select",
+                                                                                                    "label": "Table contains headers",
+                                                                                                    "default": true,
+                                                                                                    "options": [
+                                                                                                        {
+                                                                                                            "label": "Yes",
+                                                                                                            "value": true,
+                                                                                                            "nested": [
+                                                                                                                {
+                                                                                                                    "help": "When enabled, column headers are used as IDs. This allows the module to continue working even if new columns are inserted into the table, without needing to remap values.",
+                                                                                                                    "name": "useColumnHeaders",
+                                                                                                                    "type": "select",
+                                                                                                                    "label": "Use column headers as IDs of the columns",
+                                                                                                                    "nested": [
+                                                                                                                        "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                                    ],
+                                                                                                                    "default": false,
+                                                                                                                    "options": [
+                                                                                                                        {
+                                                                                                                            "label": "Yes",
+                                                                                                                            "value": true
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "label": "No",
+                                                                                                                            "value": false
+                                                                                                                        }
+                                                                                                                    ],
+                                                                                                                    "mappable": false,
+                                                                                                                    "required": true
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "label": "No",
+                                                                                                            "value": false,
+                                                                                                            "nested": [
+                                                                                                                {
+                                                                                                                    "help": "Please select the column range you want to work with.",
+                                                                                                                    "name": "tableFirstRow",
+                                                                                                                    "type": "select",
+                                                                                                                    "label": "Column range",
+                                                                                                                    "options": [
+                                                                                                                        {
+                                                                                                                            "label": "A-Z",
+                                                                                                                            "value": "A1:Z1",
+                                                                                                                            "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "label": "A-BZ",
+                                                                                                                            "value": "A1:BZ1",
+                                                                                                                            "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "label": "A-CZ",
+                                                                                                                            "value": "A1:CZ1",
+                                                                                                                            "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "label": "A-DZ",
+                                                                                                                            "value": "A1:DZ1",
+                                                                                                                            "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "label": "A-MZ",
+                                                                                                                            "value": "A1:MZ1",
+                                                                                                                            "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "label": "A-ZZ",
+                                                                                                                            "value": "A1:ZZ1",
+                                                                                                                            "nested": "rpc://google-sheets@2/rpcSheetInput"
+                                                                                                                        }
+                                                                                                                    ],
+                                                                                                                    "mappable": false,
+                                                                                                                    "required": true
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ],
+                                                                                                    "mappable": false,
+                                                                                                    "required": true
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        "mappable": false,
+                                                                                        "required": true
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            "mappable": false,
+                                                                            "required": true
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "mappable": false,
+                                                                "required": true
+                                                            }
+                                                        ]
+                                                    },
+                                                    "mappable": false,
+                                                    "required": true
+                                                }
+                                            ]
+                                        }
+                                    ],
+                                    "mappable": false,
+                                    "required": true
+                                }
+                            ]
+                        },
+                        "sheetId": {
+                            "mode": "chose",
+                            "label": "Sheet1"
+                        },
+                        "spreadsheetId": {
+                            "mode": "chose",
+                            "path": [
+                                "Client Query"
+                            ]
+                        },
+                        "includesHeaders": {
+                            "mode": "chose",
+                            "label": "Yes",
+                            "nested": [
+                                {
+                                    "help": "When enabled, column header names are used as stable IDs. This protects mappings when columns are added, removed, or reordered in the table. Leave it disabled if you need the module to continue working when columns are renamed (in which case, column position will be used as the ID).",
+                                    "name": "useColumnHeaders",
+                                    "type": "select",
+                                    "label": "Use column headers as IDs of the columns",
+                                    "nested": [
+                                        "rpc://google-sheets@2/rpcSheetInput"
+                                    ],
+                                    "default": false,
+                                    "options": [
+                                        {
+                                            "label": "Yes",
+                                            "value": true
+                                        },
+                                        {
+                                            "label": "No",
+                                            "value": false
+                                        }
+                                    ],
+                                    "mappable": false,
+                                    "required": true
+                                }
+                            ]
+                        },
+                        "insertDataOption": {
+                            "mode": "chose",
+                            "label": "Insert rows"
+                        },
+                        "useColumnHeaders": {
+                            "mode": "chose",
+                            "label": "Yes"
+                        },
+                        "valueInputOption": {
+                            "mode": "chose",
+                            "label": "User entered"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "Maya's Google connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "mode",
+                        "type": "select",
+                        "label": "Search Method",
+                        "default": "select",
+                        "mappable": false,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "select",
+                                "fromAll",
+                                "map"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "type": "select",
+                        "label": "Drive",
+                        "mappable": false,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "drive",
+                                "share",
+                                "team"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "spreadsheetId",
+                        "type": "file",
+                        "label": "Spreadsheet Name",
+                        "mappable": false,
+                        "required": true
+                    },
+                    {
+                        "name": "sheetId",
+                        "type": "select",
+                        "label": "Sheet Name",
+                        "mappable": false,
+                        "required": true
+                    },
+                    {
+                        "name": "includesHeaders",
+                        "type": "select",
+                        "label": "Table contains headers",
+                        "default": true,
+                        "mappable": false,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "useColumnHeaders",
+                        "type": "select",
+                        "label": "Use column headers as IDs of the columns",
+                        "default": false,
+                        "mappable": false,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "values",
+                        "spec": [
+                            {
+                                "name": "Name",
+                                "type": "text",
+                                "label": "Name (A)"
+                            },
+                            {
+                                "name": "Company Name",
+                                "type": "text",
+                                "label": "Company Name (B)"
+                            },
+                            {
+                                "name": "Email",
+                                "type": "text",
+                                "label": "Email (C)"
+                            },
+                            {
+                                "name": "Comment",
+                                "type": "text",
+                                "label": "Comment (D)"
+                            },
+                            {
+                                "name": "Status",
+                                "type": "text",
+                                "label": "Status (E)"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Values in columns",
+                        "metadata": [
+                            [
+                                [
+                                    "Name",
+                                    "Company Name",
+                                    "Email",
+                                    "Comment",
+                                    "Status"
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "insertUnformatted",
+                        "type": "boolean",
+                        "label": "Unformatted",
+                        "default": false,
+                        "required": true
+                    },
+                    {
+                        "name": "valueInputOption",
+                        "type": "select",
+                        "label": "Value input option",
+                        "default": "USER_ENTERED",
+                        "advanced": true,
+                        "editable": true,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "USER_ENTERED",
+                                "RAW"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "insertDataOption",
+                        "type": "select",
+                        "label": "Insert data option",
+                        "default": "INSERT_ROWS",
+                        "advanced": true,
+                        "editable": true,
+                        "validate": {
+                            "enum": [
+                                "INSERT_ROWS",
+                                "OVERWRITE"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": 6,
+            "module": "google-email:sendAnEmail",
+            "version": 4,
+            "parameters": {
+                "__IMTCONN__": 13844994
+            },
+            "mapper": {
+                "cc": [],
+                "to": [
+                    "{{1.fields.`Email ID`}}"
+                ],
+                "bcc": [],
+                "content": "Hi {{1.fields.Name}},<br><br>Thank you for reaching out to us regarding our AI training and consulting services.<br>We have received your enquiry and will get back to you shortly.<br><br>Best regards,<br>Team MyWork AI Solutions",
+                "subject": "Thank you for contacting us",
+                "bodyType": "rawHtml",
+                "attachments": [],
+                "emailHeaders": []
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 0,
+                    "name": "Send acknowledgement"
+                },
+                "restore": {
+                    "expect": {
+                        "bodyType": {
+                            "mode": "chose",
+                            "label": "Raw HTML",
+                            "nested": [
+                                {
+                                    "help": "You can use complete HTML code.",
+                                    "name": "content",
+                                    "type": "text",
+                                    "label": "Content"
+                                }
+                            ]
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "Maya's Gmail connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google-email",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "to",
+                        "spec": {
+                            "type": "email",
+                            "label": "Recipient email address",
+                            "required": true,
+                            "validate": true
+                        },
+                        "type": "array",
+                        "label": "To",
+                        "labels": {
+                            "add": "Add recipient",
+                            "edit": "Edit recipient"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "subject",
+                        "type": "text",
+                        "label": "Subject"
+                    },
+                    {
+                        "name": "bodyType",
+                        "type": "select",
+                        "label": "Body type",
+                        "mappable": false,
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "rawHtml",
+                                "collection"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "content",
+                        "type": "text",
+                        "label": "Content"
+                    },
+                    {
+                        "name": "attachments",
+                        "spec": {
+                            "spec": [
+                                {
+                                    "name": "filename",
+                                    "type": "filename",
+                                    "label": "File name",
+                                    "required": true,
+                                    "semantic": "file:name"
+                                },
+                                {
+                                    "name": "data",
+                                    "type": "buffer",
+                                    "label": "Data",
+                                    "required": true,
+                                    "semantic": "file:data"
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Attachment"
+                        },
+                        "type": "array",
+                        "label": "Attachments",
+                        "labels": {
+                            "add": "Add attachment",
+                            "edit": "Edit attachment"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "type": "select",
+                        "label": "From",
+                        "dynamic": true,
+                        "advanced": true
+                    },
+                    {
+                        "name": "cc",
+                        "spec": {
+                            "type": "email",
+                            "label": "Recipient email address"
+                        },
+                        "type": "array",
+                        "label": "CC recipients",
+                        "labels": {
+                            "add": "Add CC recipient",
+                            "edit": "Edit CC recipient"
+                        },
+                        "advanced": true,
+                        "validate": false
+                    },
+                    {
+                        "name": "bcc",
+                        "spec": {
+                            "type": "email",
+                            "label": "Recipient email address"
+                        },
+                        "type": "array",
+                        "label": "BCC recipients",
+                        "labels": {
+                            "add": "Add BCC recipient",
+                            "edit": "Edit BCC recipient"
+                        },
+                        "advanced": true,
+                        "validate": false
+                    },
+                    {
+                        "name": "emailHeaders",
+                        "spec": {
+                            "spec": [
+                                {
+                                    "name": "key",
+                                    "type": "text",
+                                    "label": "Key",
+                                    "required": true
+                                },
+                                {
+                                    "name": "value",
+                                    "type": "text",
+                                    "label": "Value"
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Email header"
+                        },
+                        "type": "array",
+                        "label": "Additional email headers",
+                        "labels": {
+                            "add": "Add email header"
+                        },
+                        "advanced": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 10,
+            "module": "google-sheets:updateCell",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 13841955
+            },
+            "mapper": {
+                "cell": "E{{5.rowNumber}}",
+                "from": "drive",
+                "value": "Mail Sent",
+                "select": "list",
+                "sheetId": "Sheet1",
+                "spreadsheetId": "/18bO0xkvoQU15M8KhVb_pDdcGRN8OC9tEHGTEA8H1G3U",
+                "valueInputOption": "USER_ENTERED"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 1200,
+                    "y": 0
+                },
+                "setupValidation": {
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    },
+                    "version": 1,
+                    "configuration": "4d311b918a3e2e70"
+                },
+                "restore": {
+                    "expect": {
+                        "from": {
+                            "label": "My Drive"
+                        },
+                        "select": {
+                            "label": "Search by path"
+                        },
+                        "sheetId": {
+                            "label": "Sheet1"
+                        },
+                        "spreadsheetId": {
+                            "path": [
+                                "Client Query"
+                            ]
+                        },
+                        "valueInputOption": {
+                            "mode": "chose",
+                            "label": "User entered"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "Maya's Google connection"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "select",
+                        "type": "select",
+                        "label": "Search Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "list",
+                                "fromAll",
+                                "map"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cell",
+                        "type": "text",
+                        "label": "Cell",
+                        "required": true
+                    },
+                    {
+                        "name": "value",
+                        "type": "text",
+                        "label": "Value"
+                    },
+                    {
+                        "name": "valueInputOption",
+                        "type": "select",
+                        "label": "Value input option",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "USER_ENTERED",
+                                "RAW"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "type": "select",
+                        "label": "Drive",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "drive",
+                                "share",
+                                "team"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "spreadsheetId",
+                        "type": "file",
+                        "label": "Spreadsheet Name",
+                        "required": true
+                    },
+                    {
+                        "name": "sheetId",
+                        "type": "select",
+                        "label": "Sheet Name",
+                        "required": true
+                    }
+                ]
+            }
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
